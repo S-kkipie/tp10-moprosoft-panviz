@@ -1,0 +1,19 @@
+{
+  "equipo": "Equipo06",
+  "grupo": "GRUPO A",
+  "curso": "CALIDAD DE SOFTWARE",
+  "docente": "MG. SILVA FERNANDEZ JESUS MARTIN",
+  "universidad": "UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA",
+  "facultad": "FACULTAD DE INGENIERÍA DE PRODUCCIÓN Y SERVICIOS",
+  "escuela": "ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS",
+  "lugar_anio": "AREQUIPA - PERÚ\n2026",
+  "fecha_inicio": "30/11/2026",
+  "fecha_cierre": "01/12/2026",
+  "integrantes": [
+    {"rol": "E1", "nombre": "GUTIERREZ CCAMA, JUAN DIEGO", "funcion": "Coordina APE, seguimiento y cierre"},
+    {"rol": "E2", "nombre": "CHAMBILLA PERCA, RICARDO MAURICIO", "funcion": "Analiza requisitos y diseña las reglas"},
+    {"rol": "E3", "nombre": "MAMANI QUISPE, ADRIAN ISSAC", "funcion": "Construye y versiona el filtro (v1, v2)"},
+    {"rol": "E4", "nombre": "QUISPE SAAVEDRA, DENNIS JAVIER", "funcion": "Prepara y ejecuta las pruebas de forma independiente"},
+    {"rol": "E5", "nombre": "", "funcion": "Usuario de vigilancia: valida el resultado y revisa la documentación"}
+  ]
+}
