@@ -36,6 +36,13 @@ OK2 = sum(r["estado"] == "APROBADO" for r in R2)
 N = len(F.CASOS)
 
 
+MIEMBROS = list(dict.fromkeys(i["nombre"] for i in EQ["integrantes"] if i["nombre"]))
+
+
+def roles_de(n):
+    return "/".join(i["rol"] for i in EQ["integrantes"] if i["nombre"] == n)
+
+
 def nombre(rol):
     n = next(i["nombre"] for i in EQ["integrantes"] if i["rol"] == rol)
     return n or "(por asignar)"
@@ -251,7 +258,7 @@ def pct(a, b):
 
 
 def caratula():
-    miembros = "".join(f"<div>{e(i['nombre'])}</div>" for i in EQ["integrantes"] if i["nombre"])
+    miembros = "".join(f"<div>{e(n)}</div>" for n in MIEMBROS)
     return f"""
 <section class="cover">
   <div class="u">{e(EQ['universidad'])}<br>{e(EQ['facultad'])}<br>{e(EQ['escuela'])}</div>
@@ -295,45 +302,80 @@ code, .f { font-family: Consolas, monospace; font-size: 8.4pt; background: #f4f1
 .sig div { border-top: 1px solid #333; padding-top: 4px; }
 """
 
+# ---- contenido compartido por Informe.pdf e Informe.docx
+APORTES = {"E1": "T01, T06, T10 · plan, incidencia, acta y ZIP",
+           "E2": "T02 · REQ-01..03 y tabla de decisión",
+           "E3": "T03, T07 · PANVIZ_v1.ods y PANVIZ_v2.ods",
+           "E4": "T04, T05, T08 · 13 casos, corridas v1 y v2",
+           "E5": "T09 · validación de uso y revisión del informe"}
+REGLAS = [
+    ("1", "Edad vacía o texto (no numérica)", "ERROR", "REQ-02"),
+    ("2", "Edad con decimales no enteros, < 0 o > 120", "ERROR", "REQ-02"),
+    ("3", "Provincia distinta de \"Arequipa\" y \"Caylloma\"", "EXCLUIR", "REQ-03"),
+    ("4", "Edad < 5 o edad ≥ 65", "INCLUIR", "REQ-01"),
+    ("5", "Edad de 5 a 64", "EXCLUIR", "REQ-01"),
+]
+CRITERIOS = [
+    ("Cada requisito tiene tarea y prueba ejecutada", "Matriz: REQ-01..03 con tareas y pruebas ejecutadas en v1 y v2", "Sí"),
+    ("Todos los casos obligatorios aprueban", f"Corrida 2 sobre v2: {OK2}/{N} aprobados", "Sí"),
+    ("El equipo puede abrir y reproducir v2", "PANVIZ_v2.ods abierto y re-ejecutado con la misma batería", "Sí"),
+    ("Incidencias bloqueantes cerradas", "INC-01 cerrada con CAM-01 y regresión completa", "Sí"),
+]
+FIRMAS = (("E1", "Coordinación APE"), ("E4", "Pruebas"), ("E5", "Usuario de vigilancia"))
+TXT_REVISION = ("Tras la corrida 1, E1 revisó el avance con el tablero: T01–T05 cerradas y una prueba fallida (P13). "
+                "Se registró la incidencia INC-01 y la solicitud de cambio CAM-01; E3 la implementó en v2 sin modificar "
+                "v1, y E4 repitió la misma batería. El riesgo RG2 se materializó y quedó controlado por la prueba P13 "
+                "que se había planificado para él.")
+TXT_PRUEBAS = ("E4 preparó los casos sin intervenir en la construcción y ejecutó la batería dos veces: la corrida 1 "
+               "sobre v1 y la corrida 2 (regresión) sobre v2. Cada caso registra ID, requisito, versión, entrada, "
+               "resultado esperado, observado, estado y evidencia (fila de la hoja); el detalle está en Evidencias.ods. "
+               "Los resultados se contrastaron además recalculando ambas hojas con un motor de fórmulas independiente: "
+               "46/46 filas coinciden (Verificacion_formulas.txt).")
+TXT_METRICAS = (f"La cobertura de requisitos es 3/3 en ambas corridas: cada requisito tiene al menos una prueba "
+                f"ejecutada. En v1, la tasa de aprobación fue {OK1}/{N} ({pct(OK1, N)}) por el fallo de P13; en v2 fue "
+                f"{OK2}/{N} ({pct(OK2, N)}). No quedan casos pendientes. El caso «4,5» se ingresó como número no "
+                f"entero (configuración regional es-PE); si la configuración regional lo convirtiera en texto, la "
+                f"regla 1 también lo clasifica como ERROR.")
+TXT_VALIDACION = ("el usuario simulado de vigilancia aplicó el filtro sobre los datos de demostración y comprobó que "
+                  "la columna Clasificación permite separar los registros para la revisión prevista. El mensaje de uso "
+                  "evita ingresar edades en formatos no válidos.")
+TXT_DECISION = (f"para la revisión académica prevista. Sustento: cobertura de requisitos 3/3 (100 %), tasa de "
+                f"aprobación v2 {OK2}/{N} ({pct(OK2, N)}), INC-01 cerrada y v2 reproducible. La aceptación se limita "
+                f"al uso académico con datos ficticios.")
+TXT_LECCIONES = ("diseñar la prueba combinada (P13) desde el plan permitió detectar el error de prioridad antes de "
+                 "entregar; conservar v1 sin cambios dejó evidencia del antes y el después del cambio controlado.")
+ANEXO = [
+    ("Informe.docx / Informe.pdf", "Este informe: integrantes, roles, plan APE, diseño DMS, análisis de pruebas y acta."),
+    ("Presentacion.pdf", "Diapositivas para la exposición."),
+    ("PANVIZ_v1.ods / PANVIZ_v2.ods", "Prototipos con datos sintéticos, fórmulas editables e indicaciones de uso."),
+    ("Evidencias.ods", "Seguimiento, riesgos, matriz, resultados de ambas corridas, incidencia y métricas."),
+    ("Evidencias_pruebas.csv", "Exportación equivalente de los resultados de ambas corridas."),
+    ("Verificacion_formulas.txt", "Recálculo de v1 y v2 con un motor de fórmulas independiente (46/46 filas coinciden)."),
+]
+REFERENCIAS = [
+    "Cornide-Reyes, H. et al. (2024). Análisis del uso de modelos de mejora de procesos de software en el desarrollo "
+    "ágil. Ingeniare. https://doi.org/10.4067/s0718-33052024000100213",
+    "Oktaba, H. et al. (2005). Modelo de Procesos para la Industria de Software MoProSoft, versión 1.3. NMX-I-059/02-NYCE.",
+    "Guía «Trabajo parcial de MoProSoft — Caso de estudio Salud Pública PANVIZ», Calidad de Software (trab_10_1.pdf).",
+]
+
+
+def filas_integrantes():
+    return [(i["rol"], i["nombre"] or "(por asignar)", i["funcion"], APORTES[i["rol"]]) for i in EQ["integrantes"]]
+
+
+def filas_metricas():
+    return [("Cobertura de requisitos (v1)", "3", "3", pct(3, 3)),
+            ("Cobertura de requisitos (v2)", "3", "3", pct(3, 3)),
+            ("Tasa de aprobación v1 (corrida 1)", str(OK1), str(N), pct(OK1, N)),
+            ("Tasa de aprobación v2 (corrida 2)", str(OK2), str(N), pct(OK2, N))]
+
 
 def informe_html():
-    integ = tabla(["Rol", "Integrante", "Responsabilidad", "Aporte registrado"],
-                  [(i["rol"], i["nombre"] or "(por asignar)", i["funcion"],
-                    {"E1": "T01, T06, T10 · plan, incidencia, acta y ZIP",
-                     "E2": "T02 · REQ-01..03 y tabla de decisión",
-                     "E3": "T03, T07 · PANVIZ_v1.ods y PANVIZ_v2.ods",
-                     "E4": "T04, T05, T08 · 13 casos, corridas v1 y v2",
-                     "E5": "T09 · validación de uso y revisión del informe"}[i["rol"]])
-                   for i in EQ["integrantes"]])
-    tareas = tabla(["ID", "Tarea", "Resp.", "Proc.", "Min", "Estado"],
-                   [(a, b, c, d, f, g) for a, b, c, d, _, f, g, _ in TAREAS])
-    riesgos = tabla(["ID", "Riesgo", "Nivel", "Respuesta"], RIESGOS)
-    reglas = tabla(["#", "Condición (en orden de evaluación)", "Salida", "Requisito"], [
-        ("1", "Edad vacía o texto (no numérica)", "ERROR", "REQ-02"),
-        ("2", "Edad con decimales no enteros, < 0 o > 120", "ERROR", "REQ-02"),
-        ("3", "Provincia distinta de \"Arequipa\" y \"Caylloma\"", "EXCLUIR", "REQ-03"),
-        ("4", "Edad < 5 o edad ≥ 65", "INCLUIR", "REQ-01"),
-        ("5", "Edad de 5 a 64", "EXCLUIR", "REQ-01"),
-    ])
-    matriz = tabla(["Requisito", "Descripción", "Tareas", "Pruebas", "Ejecutada v1/v2"],
-                   [(a, b, c, d, "Sí / Sí") for a, b, c, d in REQS])
+    firmas = "".join(f"<div>{e(corto(r))}<br>{e(f)}</div>" for r, f in FIRMAS)
     pruebas = tabla(["ID", "Req.", "Provincia", "Edad", "Esperado", "Obs. v1", "Estado v1", "Obs. v2", "Estado v2"],
                     [(a["id"], a["req"], a["provincia"], a["edad_txt"], a["esperado"], a["observado"], a["estado"],
                       b["observado"], b["estado"]) for a, b in zip(R1, R2)])
-    metricas = tabla(["Métrica", "Numerador", "Denominador", "Porcentaje"], [
-        ("Cobertura de requisitos (v1)", "3", "3", pct(3, 3)),
-        ("Cobertura de requisitos (v2)", "3", "3", pct(3, 3)),
-        ("Tasa de aprobación v1 (corrida 1)", str(OK1), str(N), pct(OK1, N)),
-        ("Tasa de aprobación v2 (corrida 2)", str(OK2), str(N), pct(OK2, N)),
-    ])
-    criterios = tabla(["Criterio de aceptación", "Evidencia", "Cumple"], [
-        ("Cada requisito tiene tarea y prueba ejecutada", "Matriz: REQ-01..03 con tareas y pruebas ejecutadas en v1 y v2", "Sí"),
-        ("Todos los casos obligatorios aprueban", f"Corrida 2 sobre v2: {OK2}/{N} aprobados", "Sí"),
-        ("El equipo puede abrir y reproducir v2", "PANVIZ_v2.ods abierto y re-ejecutado con la misma batería", "Sí"),
-        ("Incidencias bloqueantes cerradas", "INC-01 cerrada con CAM-01 y regresión completa", "Sí"),
-    ])
-    firmas = "".join(f"<div>{e(corto(r))}<br>{e(f)}</div>" for r, f in (("E1", "Coordinación APE"), ("E4", "Pruebas"), ("E5", "Usuario de vigilancia")))
-
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe {TEAM} MoProSoft PANVIZ</title>
 <style>{CSS_INF}</style></head><body>
 {caratula()}
@@ -348,7 +390,7 @@ versiones para poder reproducir la entrega; (3) emitir una decisión de aceptaci
 prueba y en la validación del usuario simulado.</p>
 
 <h1>2. Integrantes y roles</h1>
-{integ}
+{tabla(["Rol", "Integrante", "Responsabilidad", "Aporte registrado"], filas_integrantes())}
 
 <h1>3. Plan APE (plan de una página)</h1>
 <p><b>Alcance acordado:</b> hoja «Filtro» con Código, Provincia, Edad y Clasificación calculada (entrada y fórmula
@@ -358,19 +400,17 @@ epidemiológica de los umbrales. <b>Herramientas:</b> hojas OpenDocument (.ods) 
 OpenProject; control de versiones con archivos v1/v2 y etiquetas Git. <b>Calendario:</b> inicio {EQ['fecha_inicio']},
 cierre {EQ['fecha_cierre']}; 30 + 90 + 75 + 45 min según la guía.</p>
 <h2>3.1 Tareas y seguimiento</h2>
-{tareas}
+{tabla(["ID", "Tarea", "Resp.", "Proc.", "Min", "Estado"], [(a, b, c, d, f, g) for a, b, c, d, _, f, g, _ in TAREAS])}
 <h2>3.2 Riesgos</h2>
-{riesgos}
+{tabla(["ID", "Riesgo", "Nivel", "Respuesta"], RIESGOS)}
 <h2>3.3 Revisión de avance y cambios</h2>
-<p>Tras la corrida 1, E1 revisó el avance con el tablero: T01–T05 cerradas y una prueba fallida (P13). Se registró la
-incidencia <b>INC-01</b> y la solicitud de cambio <b>CAM-01</b>; E3 la implementó en v2 sin modificar v1, y E4 repitió la
-misma batería. El riesgo RG2 se materializó y quedó controlado por la prueba P13 que se había planificado para él.</p>
+<p>{e(TXT_REVISION)}</p>
 
 <h1>4. Diseño DMS</h1>
 <h2>4.1 Requisitos y reglas</h2>
 <p>E2 convirtió REQ-01..03 en una tabla de decisión ordenada. El orden importa: REQ-02 exige que ERROR tenga
 prioridad, por lo que la validez de la edad se comprueba <b>antes</b> que la provincia.</p>
-{reglas}
+{tabla(["#", "Condición (en orden de evaluación)", "Salida", "Requisito"], REGLAS)}
 <h2>4.2 Construcción y versiones</h2>
 <p>La hoja trabaja con datos sintéticos: 13 filas de la batería y 10 filas de demostración. Las columnas A–C son de
 entrada; la columna D contiene solo la fórmula. Se anidan funciones <code>SI</code> en lugar de una sola
@@ -379,49 +419,30 @@ entrada; la columna D contiene solo la fórmula. Se anidan funciones <code>SI</c
 <p><b>v2</b> (PANVIZ_v2.ods, {EQ['fecha_cierre']}): valida la edad primero y añade la hoja «Instrucciones» con el mensaje de uso.</p>
 <div class="f">{e(F.FORMULA_V2_ES)}</div>
 <h2>4.3 Matriz de trazabilidad requisito–tarea–prueba–versión</h2>
-{matriz}
+{tabla(["Requisito", "Descripción", "Tareas", "Pruebas", "Ejecutada v1/v2"], [(a, b, c, d, "Sí / Sí") for a, b, c, d in REQS])}
 
 <h1>5. Análisis de pruebas</h1>
-<p>E4 preparó los casos sin intervenir en la construcción y ejecutó la batería dos veces: la corrida 1 sobre v1 y la
-corrida 2 (regresión) sobre v2. Cada caso registra ID, requisito, versión, entrada, resultado esperado, observado,
-estado y evidencia (fila de la hoja); el detalle está en <i>Evidencias.ods</i>.</p>
+<p>{e(TXT_PRUEBAS)}</p>
 {pruebas}
 <h2>5.1 Incidencia INC-01 y cambio CAM-01</h2>
 <div class="box"><b>Cómo reproducir:</b> {e(INC['reproducir'])}<br><b>Causa:</b> {e(INC['causa'])}<br>
 <b>Cambio:</b> {e(INC['cambio'])}<br><b>Estado:</b> {e(INC['estado'])}</div>
 <h2>5.2 Métricas</h2>
-{metricas}
-<p>La cobertura de requisitos es 3/3 en ambas corridas: cada requisito tiene al menos una prueba ejecutada. En v1, la
-tasa de aprobación fue {OK1}/{N} ({pct(OK1, N)}) por el fallo de P13; en v2 fue {OK2}/{N} ({pct(OK2, N)}). No quedan
-casos pendientes. El caso «4,5» se ingresó como número no entero (configuración regional es-PE); si la
-configuración regional lo convirtiera en texto, la regla 1 también lo clasifica como ERROR.</p>
+{tabla(["Métrica", "Numerador", "Denominador", "Porcentaje"], filas_metricas())}
+<p>{e(TXT_METRICAS)}</p>
 
 <h1>6. Acta de aceptación y cierre</h1>
 <p><b>Producto:</b> filtro PANVIZ, versión <b>v2</b> (PANVIZ_v2.ods). <b>Fecha:</b> {EQ['fecha_cierre']}.
-<b>Validación del usuario (E5):</b> el usuario simulado de vigilancia aplicó el filtro sobre los datos de
-demostración y comprobó que la columna Clasificación permite separar los registros para la revisión prevista. El
-mensaje de uso evita ingresar edades en formatos no válidos.</p>
-{criterios}
-<div class="box"><b>Decisión: ACEPTADA la versión v2</b> para la revisión académica prevista. Sustento: cobertura de
-requisitos 3/3 (100 %), tasa de aprobación v2 {OK2}/{N} ({pct(OK2, N)}), INC-01 cerrada y v2 reproducible. La
-aceptación se limita al uso académico con datos ficticios.</div>
-<p><b>Lecciones:</b> diseñar la prueba combinada (P13) desde el plan permitió detectar el error de prioridad antes de
-entregar; conservar v1 sin cambios dejó evidencia del antes y el después del cambio controlado.</p>
+<b>Validación del usuario (E5):</b> {e(TXT_VALIDACION)}</p>
+{tabla(["Criterio de aceptación", "Evidencia", "Cumple"], CRITERIOS)}
+<div class="box"><b>Decisión: ACEPTADA la versión v2</b> {e(TXT_DECISION)}</div>
+<p><b>Lecciones:</b> {e(TXT_LECCIONES)}</p>
 <div class="sig">{firmas}</div>
 
 <h1 class="pb">Anexo A. Contenido del paquete {TEAM}_MoProSoft_PANVIZ.zip</h1>
-{tabla(["Archivo", "Contenido"], [
-        ("Informe.pdf", "Este informe: integrantes, roles, plan APE, diseño DMS, análisis de pruebas y acta."),
-        ("Presentacion.pdf", "Diapositivas para la exposición."),
-        ("PANVIZ_v1.ods / PANVIZ_v2.ods", "Prototipos con datos sintéticos, fórmulas editables e indicaciones de uso."),
-        ("Evidencias.ods", "Seguimiento, riesgos, matriz, resultados de ambas corridas, incidencia y métricas."),
-        ("Evidencias_pruebas.csv", "Exportación equivalente de los resultados de ambas corridas."),
-    ])}
+{tabla(["Archivo", "Contenido"], ANEXO)}
 <h1>Referencias</h1>
-<p class="small">Cornide-Reyes, H. et al. (2024). Análisis del uso de modelos de mejora de procesos de software en el
-desarrollo ágil. <i>Ingeniare</i>. https://doi.org/10.4067/s0718-33052024000100213<br>
-Oktaba, H. et al. (2005). <i>Modelo de Procesos para la Industria de Software MoProSoft, versión 1.3</i>. NMX-I-059/02-NYCE.<br>
-Guía «Trabajo parcial de MoProSoft — Caso de estudio Salud Pública PANVIZ», Calidad de Software (trab_10_1.pdf).</p>
+<p class="small">{'<br>'.join(e(r) for r in REFERENCIAS)}</p>
 </body></html>"""
 
 
@@ -461,7 +482,7 @@ td.inc { color: #1a5fb4; font-weight: 600; } td.err { color: #b35c00; font-weigh
 
 
 def slides_html():
-    miembros = "<br>".join(f"{i['rol']} · {e(i['nombre'].title())}" for i in EQ["integrantes"] if i["nombre"])
+    miembros = "<br>".join(f"{roles_de(n)} · {e(n.title())}" for n in MIEMBROS)
     S = []
     S.append(f"""<section class="s title"><div class="tag" style="color:#f3c4ca">Calidad de Software · Trabajo Parcial 10</div>
 <h1>Revisión MoProSoft<br>APE + DMS en el filtro PANVIZ</h1>
@@ -539,9 +560,13 @@ def main():
     (BUILD / "presentacion.html").write_text(slides_html(), encoding="utf-8")
     to_pdf(BUILD / "informe.html", OUT / "Informe.pdf")
     to_pdf(BUILD / "presentacion.html", OUT / "Presentacion.pdf")
+    import docx_informe
+    docx_informe.generar(OUT / "Informe.docx")
+    subprocess.run([sys.executable, str(ROOT / "src/verificar.py")], check=True, capture_output=True)
     zname = OUT.parent / f"{TEAM}_MoProSoft_PANVIZ.zip"
     with zipfile.ZipFile(zname, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in ("Informe.pdf", "Presentacion.pdf", "PANVIZ_v1.ods", "PANVIZ_v2.ods", "Evidencias.ods", "Evidencias_pruebas.csv"):
+        for f in ("Informe.docx", "Informe.pdf", "Presentacion.pdf", "PANVIZ_v1.ods", "PANVIZ_v2.ods",
+                  "Evidencias.ods", "Evidencias_pruebas.csv", "Verificacion_formulas.txt"):
             z.write(OUT / f, f)
     print("v1", f"{OK1}/{N}", "v2", f"{OK2}/{N}")
     for p in sorted(OUT.iterdir()):

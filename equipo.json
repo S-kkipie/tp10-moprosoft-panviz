@@ -14,6 +14,6 @@
     {"rol": "E2", "nombre": "CHAMBILLA PERCA, RICARDO MAURICIO", "funcion": "Analiza requisitos y diseña las reglas"},
     {"rol": "E3", "nombre": "MAMANI QUISPE, ADRIAN ISSAC", "funcion": "Construye y versiona el filtro (v1, v2)"},
     {"rol": "E4", "nombre": "QUISPE SAAVEDRA, DENNIS JAVIER", "funcion": "Prepara y ejecuta las pruebas de forma independiente"},
-    {"rol": "E5", "nombre": "", "funcion": "Usuario de vigilancia: valida el resultado y revisa la documentación"}
+    {"rol": "E5", "nombre": "CHAMBILLA PERCA, RICARDO MAURICIO", "funcion": "Usuario de vigilancia: valida el resultado y revisa la documentación (equipo de 4: E2 asume también E5)"}
   ]
 }

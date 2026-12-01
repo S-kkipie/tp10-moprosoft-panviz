@@ -1,0 +1,55 @@
+Verificación de fórmulas con motor de hoja de cálculo independiente (Python `formulas`)
+
+v1: fórmula D2 = =IF(OR(B2="Arequipa",B2="Caylloma"),IF(NOT(ISNUMBER(C2)),"ERROR",IF(OR(C2<>INT(C2),C2<0,C2>120),"ERROR",IF(OR(C2<5,C2>=65),"INCLUIR","EXCLUIR"))),"EXCLUIR")
+  fila  2 P01       Arequipa  0        motor=INCLUIR  reportado=INCLUIR  OK
+  fila  3 P02       Caylloma  4        motor=INCLUIR  reportado=INCLUIR  OK
+  fila  4 P03       Arequipa  5        motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila  5 P04       Caylloma  64       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila  6 P05       Arequipa  65       motor=INCLUIR  reportado=INCLUIR  OK
+  fila  7 P06       Caylloma  120      motor=INCLUIR  reportado=INCLUIR  OK
+  fila  8 P07       Arequipa  -1       motor=ERROR    reportado=ERROR    OK
+  fila  9 P08       Caylloma  121      motor=ERROR    reportado=ERROR    OK
+  fila 10 P09       Arequipa  4,5      motor=ERROR    reportado=ERROR    OK
+  fila 11 P10       Caylloma  (vacío)  motor=ERROR    reportado=ERROR    OK
+  fila 12 P11       Arequipa  "doce"   motor=ERROR    reportado=ERROR    OK
+  fila 13 P12       Cusco     65       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 14 P13       Islay     -5       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 15 AQP-0101  Arequipa  2        motor=INCLUIR  reportado=INCLUIR  OK
+  fila 16 AQP-0102  Arequipa  37       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 17 CAY-0103  Caylloma  71       motor=INCLUIR  reportado=INCLUIR  OK
+  fila 18 CAY-0104  Caylloma  15       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 19 CAM-0105  Camaná    3        motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 20 AQP-0106  Arequipa  88       motor=INCLUIR  reportado=INCLUIR  OK
+  fila 21 CAY-0107  Caylloma  130      motor=ERROR    reportado=ERROR    OK
+  fila 22 AQP-0108  Arequipa  (vacío)  motor=ERROR    reportado=ERROR    OK
+  fila 23 CAS-0109  Castilla  66       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 24 AQP-0110  Arequipa  64       motor=EXCLUIR  reportado=EXCLUIR  OK
+v1: 23/23 filas coinciden
+
+v2: fórmula D2 = =IF(NOT(ISNUMBER(C2)),"ERROR",IF(OR(C2<>INT(C2),C2<0,C2>120),"ERROR",IF(AND(B2<>"Arequipa",B2<>"Caylloma"),"EXCLUIR",IF(OR(C2<5,C2>=65),"INCLUIR","EXCLUIR"))))
+  fila  2 P01       Arequipa  0        motor=INCLUIR  reportado=INCLUIR  OK
+  fila  3 P02       Caylloma  4        motor=INCLUIR  reportado=INCLUIR  OK
+  fila  4 P03       Arequipa  5        motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila  5 P04       Caylloma  64       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila  6 P05       Arequipa  65       motor=INCLUIR  reportado=INCLUIR  OK
+  fila  7 P06       Caylloma  120      motor=INCLUIR  reportado=INCLUIR  OK
+  fila  8 P07       Arequipa  -1       motor=ERROR    reportado=ERROR    OK
+  fila  9 P08       Caylloma  121      motor=ERROR    reportado=ERROR    OK
+  fila 10 P09       Arequipa  4,5      motor=ERROR    reportado=ERROR    OK
+  fila 11 P10       Caylloma  (vacío)  motor=ERROR    reportado=ERROR    OK
+  fila 12 P11       Arequipa  "doce"   motor=ERROR    reportado=ERROR    OK
+  fila 13 P12       Cusco     65       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 14 P13       Islay     -5       motor=ERROR    reportado=ERROR    OK
+  fila 15 AQP-0101  Arequipa  2        motor=INCLUIR  reportado=INCLUIR  OK
+  fila 16 AQP-0102  Arequipa  37       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 17 CAY-0103  Caylloma  71       motor=INCLUIR  reportado=INCLUIR  OK
+  fila 18 CAY-0104  Caylloma  15       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 19 CAM-0105  Camaná    3        motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 20 AQP-0106  Arequipa  88       motor=INCLUIR  reportado=INCLUIR  OK
+  fila 21 CAY-0107  Caylloma  130      motor=ERROR    reportado=ERROR    OK
+  fila 22 AQP-0108  Arequipa  (vacío)  motor=ERROR    reportado=ERROR    OK
+  fila 23 CAS-0109  Castilla  66       motor=EXCLUIR  reportado=EXCLUIR  OK
+  fila 24 AQP-0110  Arequipa  64       motor=EXCLUIR  reportado=EXCLUIR  OK
+v2: 23/23 filas coinciden
+
+TOTAL: 46/46 filas coinciden entre el motor y los resultados reportados
